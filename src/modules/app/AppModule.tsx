@@ -12,6 +12,7 @@ import { MapSheet } from './MapSheet';
 import { RegisterSheet } from './Register';
 import { ExportDialog } from './Report';
 import { SettingsSheet } from './Settings';
+import { TimeSheet } from './TimeSheet';
 import { DataSheet, RevisionsSheet } from './Store';
 import { Shell, type AtlasConfig, type ShellProps } from '../kit/Shell';
 import { useAA, type Any } from './ui';
@@ -32,7 +33,7 @@ const RecordFormC = ({ kind, id, close }: { kind: string; id: string | null; clo
 export const appAtlas: AtlasConfig = {
   id: 'app', dom: 'aa', create: createAppAtlas, plateKey: 'appatlas.plate',
   views: [['map', '01', 'Map'], ['register', '02', 'Register'], ['deps', '03', 'Dependencies'], ['life', '04', 'Lifecycle'], ['res', '05', 'Resilience'],
-    ['own', '06', 'Owners, vendors, cost'], ['findings', '07', 'Findings'], ['revisions', '08', 'Revisions'], ['settings', 'S', 'Settings'], ['data', 'A', 'Data']],
+    ['own', '06', 'Owners, vendors, cost'], ['findings', '07', 'Findings'], ['time', '08', 'TIME quadrant'], ['revisions', '09', 'Revisions'], ['settings', 'S', 'Settings'], ['data', 'A', 'Data']],
   lbl: 'Drawing', sub: 'applications, services and inventory',
   kpis: A => {
     const K = A.kpiData(), DB = A.DB;
@@ -53,7 +54,7 @@ export const appAtlas: AtlasConfig = {
   count: A => { const DB = A.DB, v = DB.apps.filter(A.appPass).length, n = DB.apps.length; return v === n ? A.plural(n, 'application') + ', ' + A.plural(DB.services.length, 'service') + ', ' + A.plural(DB.assets.length, 'asset') : v + ' of ' + A.plural(n, 'application') + ' shown'; },
   addKinds: [['app', 'Application'], ['svc', 'Service'], ['asset', 'Asset'], ['vendor', 'Vendor'], ['contract', 'Contract']],
   importLabel: 'Import CSV',
-  sheets: { map: MapSheet, register: RegisterSheet, deps: DepsSheet, life: LifeSheet, res: ResSheet, own: OwnSheet, findings: FindingsSheet, revisions: RevisionsSheet, settings: SettingsSheet, data: DataSheet },
+  sheets: { map: MapSheet, register: RegisterSheet, deps: DepsSheet, life: LifeSheet, res: ResSheet, own: OwnSheet, findings: FindingsSheet, time: TimeSheet, revisions: RevisionsSheet, settings: SettingsSheet, data: DataSheet },
   sheetKey: (A, v) => v === 'settings' ? A.DB.units.join('|') + '#' + A.DB.sites.map((s: Any) => s.id).join('|') : v,
   Dossier, RecordForm: RecordFormC, AcceptForm, ImportDialog, ExportDialog
 };
