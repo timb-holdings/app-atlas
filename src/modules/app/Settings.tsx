@@ -59,7 +59,7 @@ export function SettingsSheet() {
     setMsg({ ok: true, t: 'Applied. Save from the bar to keep it.' });
   };
   const defaults = () => { A.THRESHOLDS.forEach((x: Any) => { DB.meta[x[0]] = A.DEF_META[x[0]]; }); DB.meta.tiers = A.clone(A.DEF_TIERS); changed(); };
-  const num = (name: string, v: Any, step = 'any', min = '0') => <input name={name} type="number" step={step} min={min} defaultValue={v == null ? '' : v} />;
+  const num = (name: string, v: Any, step = 'any', min = '0', label?: string) => <input name={name} type="number" step={step} min={min} aria-label={label} defaultValue={v == null ? '' : v} />;
   // the form is uncontrolled, as the original's: a new revision of the register redraws it from scratch
   const stamp = JSON.stringify(m) + DB.units.length + DB.sites.length;
 
@@ -78,11 +78,11 @@ export function SettingsSheet() {
           <table className="t opol"><thead><tr><th>Tier</th><th>Name</th><th>Weight</th><th>RTO, h</th><th>RPO, h</th><th>Minimum backup</th><th>DR level</th><th>Restore test, months</th></tr></thead>
             <tbody>{A.TIER_ORDER.map((t: string) => {
               const T = m.tiers[t];
-              return <tr key={t}><td><TierChip t={t} /> {t}</td><td><input name={'t_' + t + '_name'} type="text" defaultValue={T.name} /></td>
-                <td>{num('t_' + t + '_weight', T.weight)}</td><td>{num('t_' + t + '_rto', T.rto)}</td><td>{num('t_' + t + '_rpo', T.rpo)}</td>
-                <td><Sel name={'t_' + t + '_minBackup'} opts={A.BACKUP.filter((b: string) => b !== 'None' && b !== 'Vendor managed')} val={T.minBackup} /></td>
-                <td><Sel name={'t_' + t + '_dr'} opts={['None', 'Cold', 'Warm', 'Hot']} val={T.dr} /></td>
-                <td>{num('t_' + t + '_restoreTestMonths', T.restoreTestMonths, '1', '1')}</td></tr>;
+              return <tr key={t}><td><TierChip t={t} /> {t}</td><td><input name={'t_' + t + '_name'} type="text" defaultValue={T.name} aria-label={'Tier ' + t + ' name'} /></td>
+                <td>{num('t_' + t + '_weight', T.weight, 'any', '0', 'Tier ' + t + ' weight')}</td><td>{num('t_' + t + '_rto', T.rto, 'any', '0', 'Tier ' + t + ' RTO, hours')}</td><td>{num('t_' + t + '_rpo', T.rpo, 'any', '0', 'Tier ' + t + ' RPO, hours')}</td>
+                <td><Sel name={'t_' + t + '_minBackup'} opts={A.BACKUP.filter((b: string) => b !== 'None' && b !== 'Vendor managed')} val={T.minBackup} label={'Tier ' + t + ' minimum backup'} /></td>
+                <td><Sel name={'t_' + t + '_dr'} opts={['None', 'Cold', 'Warm', 'Hot']} val={T.dr} label={'Tier ' + t + ' DR level'} /></td>
+                <td>{num('t_' + t + '_restoreTestMonths', T.restoreTestMonths, '1', '1', 'Tier ' + t + ' restore test, months')}</td></tr>;
             })}</tbody></table></div>
         <div className="fig"><Tab n="S.3" title="Thresholds and assumptions" />
           <div className="fg sfg">{A.THRESHOLDS.map((x: Any) => <Fld key={x[0]} label={x[1]} hint={x[2]}>{num(x[0], m[x[0]])}</Fld>)}</div></div>
@@ -90,7 +90,7 @@ export function SettingsSheet() {
           <table className="t units" id="utab"><thead><tr><th>Unit</th><th className="r">Applications</th><th>Remove</th></tr></thead>
             <tbody>{units.map(({ k, u }) => { const n = u ? DB.apps.filter((a: Any) => a.unit === u).length : 0; return (
               <tr key={k} className="urow" data-orig={u}><td><input type="text" className="uname" defaultValue={u} aria-label="Unit name" /></td><td className="r">{n}</td>
-                <td><label className="ck"><input type="checkbox" className="udel" /> {n ? 'Remove, clear from ' + n : 'Remove'}</label></td></tr>); })}</tbody></table>
+                <td><label className="ck"><input type="checkbox" className="udel" aria-label={'Remove ' + (u || 'new unit')} /> {n ? 'Remove, clear from ' + n : 'Remove'}</label></td></tr>); })}</tbody></table>
           <div className="acts"><button className="btn sm" type="button" id="uadd" onClick={() => setUnits(l => l.concat({ k: rowKey++, u: '' }))}>+ Unit</button></div></div>
         <div className="fig"><Tab n="S.5" title="Sites" cap="Changing a site ID changes it on every asset at that site; removing a site in use clears it from those assets." />
           <table className="t units" id="stab"><thead><tr><th>ID</th><th>Name</th><th>Kind</th><th className="r">Assets</th><th>Remove</th></tr></thead>
@@ -98,13 +98,13 @@ export function SettingsSheet() {
               <tr key={k} className="srow" data-orig={s.id}><td><input type="text" className="sid" defaultValue={s.id} aria-label="Site ID" style={{ maxWidth: 110 }} /></td>
                 <td><input type="text" className="sname" defaultValue={s.name} aria-label="Site name" /></td>
                 <td><input type="text" className="skind" list="dl-sitekind" defaultValue={s.kind || ''} aria-label="Site kind" /></td><td className="r">{n}</td>
-                <td><label className="ck"><input type="checkbox" className="sdel" /> {n ? 'Remove, clear from ' + n : 'Remove'}</label></td></tr>); })}</tbody></table>
+                <td><label className="ck"><input type="checkbox" className="sdel" aria-label={'Remove ' + (s.id || 'new site')} /> {n ? 'Remove, clear from ' + n : 'Remove'}</label></td></tr>); })}</tbody></table>
           <datalist id="dl-sitekind">{A.uniq(A.SITE_KINDS.concat(DB.sites.map((s: Any) => s.kind).filter(Boolean))).map((k: string) => <option key={k} value={k} />)}</datalist>
           <div className="acts"><button className="btn sm" type="button" id="sadd" onClick={() => setSites(l => l.concat({ k: rowKey++, s: { id: '', name: '', kind: 'Other' } }))}>+ Site</button></div></div>
         <div className="fig"><Tab n="S.6" title="Your own values" cap="Every list accepts values of your own. Where a value feeds a calculation, say which built-in value it behaves like; until you do, the cautious default in brackets applies. Values only used for grouping and display (hosting, disposition, category, environment, vendor type, site kind) need nothing here." />
           {rows.length ? <table className="t units" id="atab"><thead><tr><th>Field</th><th>Your value</th><th className="r">Used on</th><th>Behaves like</th></tr></thead>
             <tbody>{rows.map(r => <tr key={r.f + ':' + r.v} className="arow" data-f={r.f} data-v={r.v}><td>{A.SEM[r.f].label}</td><td><b>{r.v}</b></td><td className="r">{r.n}</td>
-              <td><Sel name="al" className="amap" opts={[['', 'Not set (' + A.SEM[r.f].def + ')']].concat(A.SEM[r.f].list.map((x: string) => [x, x]))} val={r.m} /></td></tr>)}</tbody></table>
+              <td><Sel name="al" className="amap" opts={[['', 'Not set (' + A.SEM[r.f].def + ')']].concat(A.SEM[r.f].list.map((x: string) => [x, x]))} val={r.m} label={A.SEM[r.f].label + ' ' + r.v + ', behaves like'} /></td></tr>)}</tbody></table>
             : <p className="mono-muted">None yet. Type your own value in any form or CSV and it appears here.</p>}
         </div>
         <div className="ferr" id="serr">{msg ? (msg.ok ? <span className="good">{msg.t}</span> : msg.t) : null}</div>

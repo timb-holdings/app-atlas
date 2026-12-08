@@ -4,7 +4,7 @@ The Application Atlas maps a client's applications to the services, assets, vend
 
 ## Open it
 
-Download `index.html` and open it in a browser. That is the whole atlas: one file of 835 KB with its code, styles and fonts inside, so it needs no install, no server and no internet connection. It opens on a sample register; start your own from the Data sheet or the forms.
+Download `index.html` and open it in a browser. That is the whole atlas: one file of 841 KB with its code, styles and fonts inside, so it needs no install, no server and no internet connection. It opens on a sample register; start your own from the Data sheet or the forms.
 
 ## Where your data lives
 
@@ -18,7 +18,7 @@ Reports export as print-ready HTML (open it and print to PDF), and the registers
 
 ## Build it from source
 
-`index.html` is built from `src/` (38 files, React and TypeScript). With Node 20 or later:
+`index.html` is built from `src/` (39 files, React and TypeScript). With Node 20 or later:
 
 ```sh
 git clone https://github.com/timb-holdings/app-atlas.git && cd app-atlas
